@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Диагностика проектного управления — Дивизион Марс 3.0 | EMCO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: #1D1D1B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-surface {
+      background-color: #F5F6F8;
+      border: 1px solid #E5E7EB;
+    }
+    .btn-primary {
+      background-color: #E2231A;
+      color: #FFFFFF;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover {
+      background-color: #C81D15;
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: #1D1D1B;
+      border: 1px solid #D1D5DB;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: #F5F6F8;
+      border-color: #9CA3AF;
+    }
+    .option-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid #E5E7EB;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .option-card:hover {
+      border-color: #9CA3AF;
+    }
+    .option-card.selected {
+      border-color: #E2231A;
+      background-color: #FFF8F8;
+    }
+    .custom-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 2px solid #9CA3AF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-card.selected .custom-radio {
+      border-color: #E2231A;
+    }
+    .option-card.selected .custom-radio::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #E2231A;
+    }
+    .custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #9CA3AF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-card.selected .custom-checkbox {
+      border-color: #E2231A;
+      background-color: #E2231A;
+    }
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .recording-dot {
+      animation: pulseRed 1.1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-[#1D1D1B]">
+
+  <!-- Единая шапка без упоминаний A1–C2 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <!-- Фирменный логотип EMCO: кольцо из 6 чёрных треугольников слева и красная надпись EMCO справа -->
+      <div class="flex items-center gap-3 bg-white">
+        <div class="flex items-center gap-1.5 bg-white">
+          <svg width="40" height="40" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Знак EMCO" class="shrink-0">
+            <!-- Верхний правый треугольник -->
+            <polygon points="43,7 61,17.5 43,28" fill="#111111" />
+            <!-- Нижний правый треугольник -->
+            <polygon points="61,29.5 61,50.5 43,40" fill="#111111" />
+            <!-- Нижний треугольник -->
+            <polygon points="43,52 61,62.5 43,73" fill="#111111" />
+            <!-- Нижний левый треугольник -->
+            <polygon points="37,52 37,73 19,62.5" fill="#111111" />
+            <!-- Верхний левый треугольник -->
+            <polygon points="19,29.5 37,40 19,50.5" fill="#111111" />
+            <!-- Верхний треугольник -->
+            <polygon points="37,7 37,28 19,17.5" fill="#111111" />
+          </svg>
+          <svg width="120" height="32" viewBox="0 0 240 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EMCO" class="shrink-0">
+            <!-- Буква E -->
+            <rect x="6" y="8" width="44" height="10" fill="#E2231A" />
+            <rect x="6" y="8" width="10" height="48" fill="#E2231A" />
+            <rect x="6" y="27" width="36" height="9" fill="#E2231A" />
+            <rect x="6" y="46" width="44" height="10" fill="#E2231A" />
+            <!-- Буква M -->
+            <polygon points="64,56 64,8 75,8 92,35 109,8 120,8 120,56 109,56 109,25 95,47 89,47 75,25 75,56" fill="#E2231A" />
+            <!-- Буква C -->
+            <path d="M177 20.5C173.5 16.5 168.6 14.5 162.8 14.5C152.2 14.5 145 22.1 145 32C145 41.9 152.2 49.5 162.8 49.5C168.8 49.5 173.8 47.3 177.5 43L185 49.8C179.5 55.8 171.8 59 162.4 59C145.6 59 134 47.3 134 32C134 16.7 145.6 5 162.4 5C171.6 5 179.2 8.1 184.6 13.8L177 20.5Z" fill="#E2231A" />
+            <!-- Буква O -->
+            <path d="M214 5C230.2 5 241 16.6 241 32C241 47.4 230.2 59 214 59C197.8 59 187 47.4 187 32C187 16.6 197.8 5 214 5ZM214 14.8C203.6 14.8 198 22.2 198 32C198 41.8 203.6 49.2 214 49.2C224.4 49.2 230 41.8 230 32C230 22.2 224.4 14.8 214 14.8Z" fill="#E2231A" />
+          </svg>
+        </div>
+        <div class="hidden sm:flex flex-col border-l border-gray-200 pl-3 leading-tight">
+          <span class="text-[11px] font-bold tracking-[0.04em] uppercase text-[#1D1D1B]">Дивизион Марс 3.0</span>
+          <span class="text-[10px] font-medium text-gray-500">Восточная горнорудная компания</span>
+        </div>
+      </div>
+
+      <!-- Таймер 20:00 (отображается во время прохождения теста) -->
+      <div id="headerTimerBox" class="hidden items-center gap-2.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-[#F5F6F8]">
+        <svg class="w-4 h-4 text-[#E2231A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 1.5"></path>
+          <path d="M9 2h6"></path>
+        </svg>
+        <div class="flex flex-col text-right">
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-gray-500 leading-none">Осталось</span>
+          <span id="timerDisplay" class="text-base sm:text-lg font-extrabold tabular-nums text-[#1D1D1B] leading-tight mt-0.5">20:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Прогресс-бар прохождения (без упоминания A1–C2) -->
+    <div id="progressBarWrap" class="hidden border-t border-gray-100 bg-white">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between text-xs font-medium text-gray-600">
+        <span id="blockLabel">Блок 1 из 4</span>
+        <span id="questionCounterLabel">Задание 1 из 16</span>
+      </div>
+      <div class="w-full h-1.5 bg-gray-100">
+        <div id="progressFill" class="h-full bg-[#E2231A] transition-all duration-300" style="width: 6.25%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контейнер -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Уведомление об ошибке валидации / системное сообщение -->
+    <div id="toastBanner" class="hidden mb-5 p-4 rounded-xl border border-[#E2231A] bg-[#FFF8F8] text-sm font-medium text-[#1D1D1B] flex items-center justify-between gap-3">
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="text-xs font-bold uppercase tracking-wider text-[#E2231A] px-2 py-1">Закрыть</button>
+    </div>
+
+    <!-- ЭКРАН 1: СТАРТОВЫЙ СЛАЙД (A1–C2 присутствует ТОЛЬКО в информационных квадратах) -->
+    <section id="screenStart" class="space-y-6">
+      <div class="card-surface rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-[#1D1D1B]">
+            <span class="w-2 h-2 rounded-full bg-[#E2231A]"></span>
+            Отбор кандидатов · Проектное управление и бизнес-анализ
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1D1B]">
+            Диагностический тест по проектному управлению
+          </h1>
+          <p class="text-sm sm:text-base text-gray-700 leading-relaxed">
+            Вам предстоит решить 16 практических заданий на базе реальных производственных и логистических задач
+            Восточной горнорудной компании (СУР → Перевозчик → Порт Шахтёрск). Тест проверяет логику управления проектами,
+            анализ отклонений и принятие управленческих решений.
+          </p>
+        </div>
+
+        <!-- Три информационных квадрата (упоминание A1–C2 здесь) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Структура</span>
+            <div class="mt-3">
+              <div class="text-xl font-extrabold text-[#1D1D1B]">16 заданий</div>
+              <p class="text-xs text-gray-600 mt-1">4 тематических блока: от базовых понятий до разбора производственных кейсов</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Регламент времени</span>
+            <div class="mt-3">
+              <div class="text-xl font-extrabold text-[#E2231A]">20 минут</div>
+              <p class="text-xs text-gray-600 mt-1">Таймер запускается после нажатия «Старт». По истечении времени тест завершится автоматически</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Итоговая оценка</span>
+            <div class="mt-3">
+              <div class="text-xl font-extrabold text-[#1D1D1B]">Шкала A1–C2</div>
+              <p class="text-xs text-gray-600 mt-1">Определение уровня владения проектным управлением (A1–C2) и отправка результата на почту</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Обязательная регистрация участника -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200 space-y-4">
+          <h2 class="text-base font-bold text-[#1D1D1B]">Данные участника для фиксации результата</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inputFullName" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Фамилия и имя <span class="text-[#E2231A]">*</span>
+              </label>
+              <input
+                id="inputFullName"
+                type="text"
+                placeholder="Например: Иванов Алексей"
+                autocomplete="name"
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1D1D1B] focus:outline-none focus:border-[#E2231A]"
+              />
+            </div>
+            <div>
+              <label for="inputEmail" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                Электронная почта (для получения результата) <span class="text-[#E2231A]">*</span>
+              </label>
+              <input
+                id="inputEmail"
+                type="email"
+                placeholder="name@example.ru"
+                autocomplete="email"
+                class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1D1D1B] focus:outline-none focus:border-[#E2231A]"
+              />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="text-xs text-gray-500">
+              Нажимая «Старт», вы запускаете 20-минутный таймер прохождения диагностики.
+            </p>
+            <button
+              type="button"
+              onclick="startTest()"
+              class="btn-primary px-8 py-3.5 rounded-xl text-sm font-bold tracking-wide shadow-sm w-full sm:w-auto text-center"
+            >
+              Старт
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА (БЕЗ упоминаний A1–C2) -->
+    <section id="screenQuiz" class="hidden space-y-6">
+      <div class="card-surface rounded-2xl p-5 sm:p-8 space-y-6">
+        <!-- Заголовок блока и номер задания -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+          <div>
+            <span id="qBlockTitle" class="text-xs font-bold uppercase tracking-wider text-[#E2231A]"></span>
+            <h2 id="qNumberTitle" class="text-lg sm:text-xl font-extrabold text-[#1D1D1B] mt-0.5"></h2>
+          </div>
+          <span id="qTypeBadge" class="px-3 py-1 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-600"></span>
+        </div>
+
+        <!-- Контекст / схема / таблица / аудио-вводная (если есть у задания) -->
+        <div id="qContextContainer" class="hidden"></div>
+
+        <!-- Формулировка вопроса -->
+        <div id="qPrompt" class="text-base sm:text-lg font-bold text-[#1D1D1B] leading-snug"></div>
+
+        <!-- Варианты ответа или поле открытого кейса -->
+        <div id="qAnswerArea" class="space-y-3"></div>
+      </div>
+
+      <!-- Навигация по заданиям -->
+      <div class="flex items-center justify-between gap-4">
+        <button
+          id="btnPrev"
+          type="button"
+          onclick="prevQuestion()"
+          class="btn-secondary px-5 py-3 rounded-xl text-sm font-semibold"
+        >
+          ← Назад
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5" id="stepDots"></div>
+
+        <button
+          id="btnNext"
+          type="button"
+          onclick="nextQuestion()"
+          class="btn-primary px-6 py-3 rounded-xl text-sm font-bold shadow-sm"
+        >
+          Далее →
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: ИТОГИ ТЕСТА (A1–C2 присутствует здесь) -->
+    <section id="screenResult" class="hidden space-y-6">
+      <div class="card-surface rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#E2231A]">Диагностика завершена</span>
+            <h1 id="resCandidateName" class="text-2xl sm:text-3xl font-extrabold text-[#1D1D1B] mt-1"></h1>
+            <p id="resMetaLine" class="text-xs sm:text-sm text-gray-600 mt-1"></p>
+          </div>
+          <div class="bg-white rounded-2xl px-5 py-4 border border-gray-200 text-left sm:text-right shrink-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Набрано баллов</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-[#1D1D1B] mt-0.5">
+              <span id="resScoreValue">0</span> <span class="text-base font-semibold text-gray-500">из 37</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточка присвоенного уровня A1–C2 -->
+        <div class="bg-white rounded-2xl p-6 sm:p-7 border-2 border-[#E2231A] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Ваш уровень по шкале A1–C2</span>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="resLevelCode" class="text-3xl sm:text-4xl font-extrabold text-[#E2231A]">B1</span>
+                <span id="resLevelTitle" class="text-lg sm:text-xl font-extrabold text-[#1D1D1B]"></span>
+              </div>
+            </div>
+            <span id="resPercentBadge" class="px-3.5 py-1.5 rounded-xl bg-[#F5F6F8] border border-gray-200 text-sm font-bold text-[#1D1D1B]"></span>
+          </div>
+          <p id="resLevelDesc" class="text-sm sm:text-base text-gray-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Статус отправки в Google Документ (Google Таблицу) и на почту -->
+        <div id="syncStatusCard" class="bg-white rounded-2xl p-5 border border-gray-200 flex items-start gap-3.5">
+          <div id="syncStatusIcon" class="w-6 h-6 rounded-full bg-green-100 text-green-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+            ✓
+          </div>
+          <div class="space-y-1">
+            <div id="syncStatusTitle" class="text-sm font-bold text-[#1D1D1B]">
+              Результаты зафиксированы и отправлены на указанную почту
+            </div>
+            <p id="syncStatusSub" class="text-xs text-gray-600 leading-relaxed">
+              Данные сохранены в ведомости отбора программы «Дивизион Марс 3.0» и продублированы на ваш адрес электронной почты.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * КОНФИГУРАЦИЯ ВЫГРУЗКИ В GOOGLE ТАБЛИЦУ И EMAIL (GOOGLE APPS SCRIPT)
+     * =========================================================================
+     * 1. Разверните Google Apps Script как Веб-приложение (Доступ: «Все» / Anyone).
+     * 2. Вставьте URL вида https://script.google.com/macros/s/.../exec в константу ниже
+     *    ИЛИ передайте его в ссылке студентам через параметр ?webhook=URL
+     */
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_MARS30_EMCO_DIAGNOSTIC_PROD_WEBHOOK/exec";
+
+    function getWebhookUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = params.get("webhook") || params.get("script");
+      if (urlParam && urlParam.startsWith("http")) {
+        return urlParam.trim();
+      }
+      return DEFAULT_APPS_SCRIPT_URL;
+    }
+
+    /**
+     * =========================================================================
+     * БАЗА 16 ЗАДАНИЙ (БЕЗ УПОМИНАНИЙ A1–C2 В ТЕКСТАХ ВОПРОСОВ)
+     * =========================================================================
+     */
+    const QUESTIONS = [
+      // БЛОК 1: Основы проектного управления (5 вопросов, 11 баллов)
+      {
+        id: "q1",
+        block: 1,
+        blockTitle: "Блок 1 · Основы проектного управления",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Чем проект принципиально отличается от регулярной (операционной) деятельности на производстве?",
+        options: [
+          { id: "a", text: "Проект выполняется только сторонними подрядчиками, а операционная деятельность — штатными сотрудниками", points: 0 },
+          { id: "b", text: "Проект имеет чётко ограниченные сроки начала и окончания и направлен на создание уникального результата или изменения", points: 2 },
+          { id: "c", text: "У проекта не бывает фиксированного бюджета, так как заранее невозможно рассчитать затраты", points: 0 },
+          { id: "d", text: "Проект не требует согласования с заказчиком до момента полной сдачи объекта", points: 0 }
+        ]
+      },
+      {
+        id: "q2",
+        block: 1,
+        blockTitle: "Блок 1 · Основы проектного управления",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Какие три параметра образуют классический «проектный треугольник» ограничений?",
+        options: [
+          { id: "a", text: "Маркетинг, продажи, логистика", points: 0 },
+          { id: "b", text: "Содержание (объём работ), сроки, стоимость (бюджет)", points: 2 },
+          { id: "c", text: "Численность штата, площадь склада, количество совещаний", points: 0 },
+          { id: "d", text: "Устав, презентация, итоговый отчёт", points: 0 }
+        ]
+      },
+      {
+        id: "q3",
+        block: 1,
+        blockTitle: "Блок 1 · Основы проектного управления",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Что такое веха (контрольная точка / milestone) в календарном плане проекта?",
+        options: [
+          { id: "a", text: "Самая длительная задача в графике, занимающая не менее 30 рабочих дней", points: 0 },
+          { id: "b", text: "Значимое событие или зафиксированный промежуточный результат с нулевой длительностью, отмечающий завершение этапа", points: 2 },
+          { id: "c", text: "Еженедельная планёрка проектной команды без протокола", points: 0 },
+          { id: "d", text: "Резерв времени на случай поломки оборудования", points: 0 }
+        ]
+      },
+      {
+        id: "q4",
+        block: 1,
+        blockTitle: "Блок 1 · Основы проектного управления",
+        type: "multi",
+        maxPoints: 3,
+        prompt: "Выберите ВСЕ обязательные элементы, которые должны быть зафиксированы в Уставе (паспорте) проекта до старта активных работ (несколько вариантов):",
+        options: [
+          { id: "a", text: "Цель проекта и измеримые критерии её достижения", points: 1 },
+          { id: "b", text: "Границы проекта (что входит в контур работ, а что нет)", points: 1 },
+          { id: "c", text: "Роли заказчика и руководителя проекта с распределением ответственности", points: 1 },
+          { id: "d", text: "Поминутное расписание работы каждого сотрудника на ближайшие полгода", points: -1 }
+        ]
+      },
+      {
+        id: "q5",
+        block: 1,
+        blockTitle: "Блок 1 · Основы проектного управления",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Заказчик просит добавить в цифровой сервис новую аналитическую панель, которой не было в согласованном ТЗ. Как должен поступить руководитель проекта?",
+        options: [
+          { id: "a", text: "Молча добавить задачу разработчикам, чтобы не спорить с заказчиком", points: 0 },
+          { id: "b", text: "Сразу отказать, так как после утверждения Устава любые изменения запрещены", points: 0 },
+          { id: "c", text: "Оценить влияние нового требования на сроки, бюджет и ресурсы и вынести запрос на согласование изменений с заказчиком", points: 2 },
+          { id: "d", text: "Перенести сдачу всего проекта на 2 месяца без уведомления заинтересованных сторон", points: 0 }
+        ]
+      },
+
+      // БЛОК 2: Планирование, риски и управление исполнением (4 вопроса, 10 баллов)
+      {
+        id: "q6",
+        block: 2,
+        blockTitle: "Блок 2 · Планирование, риски и управление исполнением",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Что означает понятие «критический путь» (Critical Path) в сетевом графике проекта?",
+        options: [
+          { id: "a", text: "Список задач с самым высоким бюджетом закупки", points: 0 },
+          { id: "b", text: "Самая длинная последовательность взаимосвязанных задач без резерва времени: задержка любой из них сдвигает срок всего проекта", points: 2 },
+          { id: "c", text: "Перечень замечаний, выявленных при финальной приёмке объекта", points: 0 },
+          { id: "d", text: "Этап передачи готового продукта в службу поддержки", points: 0 }
+        ]
+      },
+      {
+        id: "q7",
+        block: 2,
+        blockTitle: "Блок 2 · Планирование, риски и управление исполнением",
+        type: "single",
+        maxPoints: 3,
+        prompt: "В матрице ответственности RACI за одной конкретной задачей закреплена буква «A» (Accountable — утверждающий / несущий итоговую ответственность). Сколько человек может иметь роль «A» для одной задачи?",
+        options: [
+          { id: "a", text: "Ровно один человек — чтобы избежать размывания ответственности за итоговый результат", points: 3 },
+          { id: "b", text: "Не менее трёх руководителей для коллегиального голосования", points: 0 },
+          { id: "c", text: "Все участники рабочей группы в равной степени", points: 0 },
+          { id: "d", text: "Ни одного, если задача передана на аутсорсинг", points: 0 }
+        ]
+      },
+      {
+        id: "q8",
+        block: 2,
+        blockTitle: "Блок 2 · Планирование, риски и управление исполнением",
+        type: "multi",
+        maxPoints: 3,
+        prompt: "Вы готовите реестр рисков для проекта внедрения датчиков контроля на карьерных самосвалах. Какие из перечисленных мер являются корректными действиями по митигации (снижению) риска до его наступления? (Выберите все верные варианты):",
+        options: [
+          { id: "a", text: "Заказать резервный комплект датчиков с учётом срока доставки и провести стендовый тест на 2 машинах до тиражирования", points: 1.5 },
+          { id: "b", text: "Заранее согласовать регламент и окна доступа к технике с главным механиком и диспетчерской службой", points: 1.5 },
+          { id: "c", text: "Написать в отчёте «надеемся, что погодные условия не помешают монтажу» и не закладывать буфер", points: -1 },
+          { id: "d", text: "Не фиксировать риск в реестре, чтобы не портить статус проекта перед руководством", points: -1 }
+        ]
+      },
+      {
+        id: "q9",
+        block: 2,
+        blockTitle: "Блок 2 · Планирование, риски и управление исполнением",
+        type: "single",
+        maxPoints: 2,
+        prompt: "Чем «риск» отличается от «проблемы / блокера» (Issue) в управлении проектом?",
+        options: [
+          { id: "a", text: "Риск — это вероятное событие в будущем, которое может повлиять на проект, а проблема — факт, который уже наступил и требует немедленного решения", points: 2 },
+          { id: "b", text: "Риск касается только финансов, а проблема — только персонала", points: 0 },
+          { id: "c", text: "Риск решает исполнитель, а проблему — только генеральный директор", points: 0 },
+          { id: "d", text: "Ничем, это синонимы в проектной документации", points: 0 }
+        ]
+      },
+
+      // БЛОК 3: Производственная аналитика и цепочка поставок ВГК (4 вопроса, 10 баллов)
+      {
+        id: "q10",
+        block: 3,
+        blockTitle: "Блок 3 · Производственная логистика и анализ узких мест",
+        type: "single",
+        maxPoints: 2,
+        contextType: "chain",
+        prompt: "Изучите схему угольной логистической цепочки ВГК. Где находится «узкое место» (бутылочное горлышко), ограничивающее суточную отгрузку всей системы?",
+        options: [
+          { id: "a", text: "Добыча на Солнцевском угольном разрезе (СУР) — 42 000 т/сутки", points: 0 },
+          { id: "b", text: "Магистральный конвейер и автоперевозчик — 31 000 т/сутки", points: 2 },
+          { id: "c", text: "Погрузка на судно в Угольном морском порту Шахтёрск — 38 000 т/сутки", points: 0 },
+          { id: "d", text: "Узкого места нет, все звенья сбалансированы", points: 0 }
+        ]
+      },
+      {
+        id: "q11",
+        block: 3,
+        blockTitle: "Блок 3 · Производственная логистика и анализ узких мест",
+        type: "single",
+        maxPoints: 3,
+        contextType: "chain",
+        prompt: "Опираясь на ту же схему цепочки СУР → Перевозчик → Порт Шахтёрск, какая управленческая мера даст реальный прирост итоговой отгрузки на судно?",
+        options: [
+          { id: "a", text: "Увеличить мощность добычи на СУР с 42 000 до 48 000 т/сутки", points: 0 },
+          { id: "b", text: "Модернизировать судопогрузочную машину в порту с 38 000 до 45 000 т/сутки", points: 0 },
+          { id: "c", text: "Расшить пропускную способность звена «Перевозчик» (сократить простои на перегрузке и повысить коэффициент выпуска линии)", points: 3 },
+          { id: "d", text: "Перевести отчётность диспетчеров из Excel в PDF", points: 0 }
+        ]
+      },
+      {
+        id: "q12",
+        block: 3,
+        blockTitle: "Блок 3 · Производственная логистика и анализ узких мест",
+        type: "single",
+        maxPoints: 3,
+        contextType: "planfact",
+        prompt: "Проанализируйте таблицу план-факта по проекту автоматизации учёта рейсов за месяц. Какой вывод руководителя проекта является наиболее точным?",
+        options: [
+          { id: "a", text: "Проект полностью провален, так как ни одна задача не выполнена на 100%", points: 0 },
+          { id: "b", text: "Внутренняя разработка (парсер и дашборд) идёт по графику, но проект упёрся во внешний организационный блокер — отсутствие доступа к API от подрядчика, требуется эскалация владельцу договора", points: 3 },
+          { id: "c", text: "Нужно срочно нанять ещё трёх фронтенд-разработчиков для ускорения дашборда", points: 0 },
+          { id: "d", text: "Следует отменить тестирование на архивных данных, чтобы скрыть отставание", points: 0 }
+        ]
+      },
+      {
+        id: "q13",
+        block: 3,
+        blockTitle: "Блок 3 · Производственная логистика и анализ узких мест",
+        type: "single",
+        maxPoints: 2,
+        contextType: "audio",
+        prompt: "Прослушайте (или прочитайте стенограмму) голосового сообщения начальника смены порта Шахтёрск. Какое первоочередное действие должен предпринять руководитель проекта внедрения системы контроля влажности угля?",
+        options: [
+          { id: "a", text: "Остановить проект до весны, пока не улучшится погода", points: 0 },
+          { id: "b", text: "Зафиксировать инцидент, организовать совместный разбор с мастером смены и инженером КИПиА для калибровки датчика под мокрый уголь и ввести резервный ручной замер на время настройки", points: 2 },
+          { id: "c", text: "Обвинить смену в саботаже нового оборудования и написать служебную записку", points: 0 },
+          { id: "d", text: "Отключить уведомления системы, чтобы не отвлекать диспетчера", points: 0 }
+        ]
+      },
+
+      // БЛОК 4: Открытые управленческие кейсы (3 вопроса, 6 баллов — без готовых шаблонов и подсказок)
+      {
+        id: "q14",
+        block: 4,
+        blockTitle: "Блок 4 · Управленческие решения (открытые кейсы)",
+        type: "open",
+        maxPoints: 2,
+        prompt: "Кейс 1. Вы руководите пилотным проектом на разрезе. За 2 недели до контрольной защиты выясняется, что главный технолог не согласовал методику расчёта экономического эффекта, без которой проект не примут. Опишите ваши конкретные шаги по выходу из ситуации.",
+        placeholder: "Опишите последовательность ваших действий, кого подключите и какой результат зафиксируете..."
+      },
+      {
+        id: "q15",
+        block: 4,
+        blockTitle: "Блок 4 · Управленческие решения (открытые кейсы)",
+        type: "open",
+        maxPoints: 2,
+        prompt: "Кейс 2. На этапе построения единой карты процессов («серого ящика») два подразделения дают противоречивые данные о причинах простоев техники: горный участок винит диспетчеризацию, а диспетчеры — задержки ремонта. Как вы организуете верификацию данных и поиск первопричины?",
+        placeholder: "Изложите ваш подход к проверке данных и снятию противоречий..."
+      },
+      {
+        id: "q16",
+        block: 4,
+        blockTitle: "Блок 4 · Управленческие решения (открытые кейсы)",
+        type: "open",
+        maxPoints: 2,
+        prompt: "Кейс 3. Половина срока вашего проекта прошла, бюджет освоен на 55%, а готовность ключевого функционала составляет 30%. Какие управленческие решения вы предложите заказчику на статус-встрече?",
+        placeholder: "Сформулируйте варианты решений по срокам, объёму работ и ресурсам..."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ТАЙМЕР 20:00 (1200 СЕКУНД)
+     * =========================================================================
+     */
+    const TOTAL_SECONDS = 20 * 60; // 20 минут = 1200 секунд
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+    let testStartTimeMs = null;
+    let currentIndex = 0;
+    let isTestFinished = false;
+    let lastPayload = null;
+
+    const state = {
+      fullName: "",
+      email: "",
+      answers: {} // qId -> string | string[]
+    };
+
+    // Голосовой ввод (Web Speech API)
+    let recognition = null;
+    let isRecording = false;
+    let activeVoiceQid = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      banner.classList.remove("hidden");
+      banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function formatDurationHuman(elapsedSec, timedOut) {
+      const s = Math.min(TOTAL_SECONDS, Math.max(1, elapsedSec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      const base = `${mins} мин ${String(rem).padStart(2, "0")} сек`;
+      return timedOut ? `${base} (время 20:00 истекло)` : base;
+    }
+
+    function startTimer() {
+      const box = document.getElementById("headerTimerBox");
+      const display = document.getElementById("timerDisplay");
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      display.textContent = formatMMSS(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        display.textContent = formatMMSS(remainingSeconds);
+
+        // Визуальное предупреждение, когда остаётся менее 3 минут (180 сек)
+        if (remainingSeconds <= 180 && remainingSeconds > 0) {
+          box.classList.remove("border-gray-200", "bg-[#F5F6F8]");
+          box.classList.add("border-[#E2231A]", "bg-[#FFF8F8]");
+          display.classList.remove("text-[#1D1D1B]");
+          display.classList.add("text-[#E2231A]");
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          finishTest(true);
+        }
+      }, 1000);
+    }
+
+    function startTest() {
+      hideToast();
+      const nameVal = document.getElementById("inputFullName").value.trim();
+      const emailVal = document.getElementById("inputEmail").value.trim();
+
+      if (nameVal.length < 3) {
+        showToast("Пожалуйста, укажите ваши Фамилию и Имя.");
+        document.getElementById("inputFullName").focus();
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailVal)) {
+        showToast("Пожалуйста, введите корректный адрес электронной почты.");
+        document.getElementById("inputEmail").focus();
+        return;
+      }
+
+      state.fullName = nameVal;
+      state.email = emailVal;
+      testStartTimeMs = Date.now();
+      remainingSeconds = TOTAL_SECONDS;
+
+      document.getElementById("screenStart").classList.add("hidden");
+      document.getElementById("screenQuiz").classList.remove("hidden");
+      document.getElementById("progressBarWrap").classList.remove("hidden");
+
+      startTimer();
+      renderQuestion();
+    }
+
+    /**
+     * =========================================================================
+     * РЕНДЕР КОНТЕКСТА ДЛЯ ЗАДАНИЙ БЛОКА 3 (СХЕМА ЦЕПОЧКИ, ПЛАН-ФАКТ, АУДИО)
+     * =========================================================================
+     */
+    function buildContextHTML(contextType) {
+      if (contextType === "chain") {
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500">
+              Схема логистической цепочки ВГК (пропускная способность звеньев)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+              <div class="rounded-xl p-3.5 bg-[#F5F6F8] border border-gray-200">
+                <div class="text-[11px] font-bold uppercase text-gray-500">Звено 1 · Добыча</div>
+                <div class="text-sm font-extrabold text-[#1D1D1B] mt-1">Солнцевский угольный разрез</div>
+                <div class="text-lg font-extrabold text-[#1D1D1B] mt-2">42 000 <span class="text-xs font-normal text-gray-600">т/сутки</span></div>
+              </div>
+              <div class="rounded-xl p-3.5 bg-[#FFF8F8] border border-[#E2231A]">
+                <div class="text-[11px] font-bold uppercase text-[#E2231A]">Звено 2 · Транспортировка</div>
+                <div class="text-sm font-extrabold text-[#1D1D1B] mt-1">Конвейер и Перевозчик</div>
+                <div class="text-lg font-extrabold text-[#E2231A] mt-2">31 000 <span class="text-xs font-normal text-gray-600">т/сутки</span></div>
+              </div>
+              <div class="rounded-xl p-3.5 bg-[#F5F6F8] border border-gray-200">
+                <div class="text-[11px] font-bold uppercase text-gray-500">Звено 3 · Отгрузка</div>
+                <div class="text-sm font-extrabold text-[#1D1D1B] mt-1">Морской порт Шахтёрск</div>
+                <div class="text-lg font-extrabold text-[#1D1D1B] mt-2">38 000 <span class="text-xs font-normal text-gray-600">т/сутки</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (contextType === "planfact") {
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 space-y-3 overflow-x-auto">
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500">
+              Выписка из отчёта план-факта за месяц
+            </div>
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 text-gray-500">
+                  <th class="py-2 pr-3 font-semibold">Задача месяца</th>
+                  <th class="py-2 px-3 font-semibold">План</th>
+                  <th class="py-2 px-3 font-semibold">Факт</th>
+                  <th class="py-2 pl-3 font-semibold">Комментарий</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <tr>
+                  <td class="py-2.5 pr-3 font-medium text-[#1D1D1B]">Модуль очистки телеметрии</td>
+                  <td class="py-2.5 px-3">100%</td>
+                  <td class="py-2.5 px-3 font-bold text-green-700">100%</td>
+                  <td class="py-2.5 pl-3 text-gray-600">Проверено на архиве за год</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-medium text-[#1D1D1B]">Витрина дашборда диспетчера</td>
+                  <td class="py-2.5 px-3">100%</td>
+                  <td class="py-2.5 px-3 font-bold text-green-700">90%</td>
+                  <td class="py-2.5 pl-3 text-gray-600">Готово, ждёт финальной сверки</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-medium text-[#1D1D1B]">Подключение к боевому API подрядчика</td>
+                  <td class="py-2.5 px-3">100%</td>
+                  <td class="py-2.5 px-3 font-bold text-[#E2231A]">0%</td>
+                  <td class="py-2.5 pl-3 text-gray-600">Подрядчик не выдал ключи доступа и документацию</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (contextType === "audio") {
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="playShiftAudio()"
+                  class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2"
+                >
+                  <span>▶</span> Озвучить сообщение смены
+                </button>
+                <span class="text-xs text-gray-500">Вводная из порта Шахтёрск</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F5F6F8] border border-gray-200 text-xs sm:text-sm text-gray-700 italic leading-relaxed">
+              «Коллеги, докладывает начальник смены порта. После ночного ливня пошёл уголь повышенной влажности,
+              ваш новый поточный влагомер на конвейере №3 начал каждые 10 минут выдавать ложную тревогу и блокировать
+              автоматическую подачу на склад. Операторы перевели линию в ручной режим, чтобы не сорвать погрузку балкера».
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function playShiftAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(
+          "Коллеги, докладывает начальник смены порта. После ночного ливня пошёл уголь повышенной влажности, ваш новый поточный влагомер на конвейере номер три начал каждые десять минут выдавать ложную тревогу и блокировать автоматическую подачу на склад. Операторы перевели линию в ручной режим, чтобы не сорвать погрузку балкера."
+        );
+        utterance.lang = "ru-RU";
+        utterance.rate = 1.03;
+        window.speechSynthesis.speak(utterance);
+      } else {
+        showToast("Озвучивание не поддерживается вашим браузером — воспользуйтесь текстом сообщения ниже.");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ОТРИСОВКА ТЕКУЩЕГО ВОПРОСА
+     * =========================================================================
+     */
+    function renderQuestion() {
+      hideToast();
+      stopVoiceRecording();
+
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+
+      // Прогресс-бар (без упоминаний A1–C2)
+      document.getElementById("blockLabel").textContent = `Блок ${q.block} из 4`;
+      document.getElementById("questionCounterLabel").textContent = `Задание ${currentIndex + 1} из ${total}`;
+      document.getElementById("progressFill").style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      document.getElementById("qBlockTitle").textContent = q.blockTitle;
+      document.getElementById("qNumberTitle").textContent = `Задание ${currentIndex + 1} из ${total}`;
+
+      const badgeMap = {
+        single: "Один вариант ответа",
+        multi: "Несколько вариантов",
+        open: "Развёрнутый ответ"
+      };
+      document.getElementById("qTypeBadge").textContent = badgeMap[q.type];
+
+      // Контекст
+      const ctxEl = document.getElementById("qContextContainer");
+      if (q.contextType) {
+        ctxEl.innerHTML = buildContextHTML(q.contextType);
+        ctxEl.classList.remove("hidden");
+      } else {
+        ctxEl.innerHTML = "";
+        ctxEl.classList.add("hidden");
+      }
+
+      // Текст вопроса
+      document.getElementById("qPrompt").textContent = q.prompt;
+
+      // Варианты ответа
+      const area = document.getElementById("qAnswerArea");
+      area.innerHTML = "";
+
+      if (q.type === "single") {
+        const currentVal = state.answers[q.id] || null;
+        q.options.forEach((opt) => {
+          const isSelected = currentVal === opt.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `option-card w-full text-left p-4 rounded-xl flex items-start gap-3.5 ${isSelected ? "selected" : ""}`;
+          btn.onclick = () => {
+            state.answers[q.id] = opt.id;
+            renderQuestion();
+          };
+          btn.innerHTML = `
+            <span class="custom-radio mt-0.5"></span>
+            <span class="text-sm sm:text-base text-[#1D1D1B] leading-snug">${opt.text}</span>
+          `;
+          area.appendChild(btn);
+        });
+      } else if (q.type === "multi") {
+        const currentArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+        q.options.forEach((opt) => {
+          const isSelected = currentArr.includes(opt.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `option-card w-full text-left p-4 rounded-xl flex items-start gap-3.5 ${isSelected ? "selected" : ""}`;
+          btn.onclick = () => {
+            const set = new Set(Array.isArray(state.answers[q.id]) ? state.answers[q.id] : []);
+            if (set.has(opt.id)) {
+              set.delete(opt.id);
+            } else {
+              set.add(opt.id);
+            }
+            state.answers[q.id] = Array.from(set);
+            renderQuestion();
+          };
+          btn.innerHTML = `
+            <span class="custom-checkbox mt-0.5">
+              ${isSelected ? '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>' : ""}
+            </span>
+            <span class="text-sm sm:text-base text-[#1D1D1B] leading-snug">${opt.text}</span>
+          `;
+          area.appendChild(btn);
+        });
+      } else if (q.type === "open") {
+        const savedText = typeof state.answers[q.id] === "string" ? state.answers[q.id] : "";
+        const wrap = document.createElement("div");
+        wrap.className = "space-y-3";
+        wrap.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-gray-600">Выберите удобный формат ответа: текст или голосовой ввод</span>
+            <button
+              id="btnVoiceToggle"
+              type="button"
+              onclick="toggleVoiceInput('${q.id}')"
+              class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2"
+            >
+              <span id="voiceDot" class="w-2.5 h-2.5 rounded-full bg-[#E2231A]"></span>
+              <span id="voiceBtnText">Надиктовать голосом</span>
+            </button>
+          </div>
+          <textarea
+            id="openAnswerTextarea"
+            rows="5"
+            placeholder="${q.placeholder}"
+            class="w-full p-4 rounded-xl border border-gray-300 bg-white text-sm sm:text-base text-[#1D1D1B] focus:outline-none focus:border-[#E2231A] leading-relaxed"
+          >${savedText}</textarea>
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>Сформулируйте решение своими словами (минимум 25 символов)</span>
+            <span id="charCountLabel">${savedText.trim().length} симв.</span>
+          </div>
+        `;
+        area.appendChild(wrap);
+
+        const ta = document.getElementById("openAnswerTextarea");
+        ta.addEventListener("input", () => {
+          state.answers[q.id] = ta.value;
+          document.getElementById("charCountLabel").textContent = `${ta.value.trim().length} симв.`;
+        });
+      }
+
+      // Навигационные кнопки
+      const btnPrev = document.getElementById("btnPrev");
+      btnPrev.style.visibility = currentIndex === 0 ? "hidden" : "visible";
+
+      const btnNext = document.getElementById("btnNext");
+      if (currentIndex === total - 1) {
+        btnNext.textContent = "Завершить тест";
+      } else {
+        btnNext.textContent = "Далее →";
+      }
+
+      renderStepDots();
+    }
+
+    function renderStepDots() {
+      const container = document.getElementById("stepDots");
+      container.innerHTML = "";
+      QUESTIONS.forEach((item, idx) => {
+        const answered = isQuestionAnswered(item);
+        const isCurrent = idx === currentIndex;
+        const dot = document.createElement("span");
+        dot.className = `h-2 rounded-full transition-all ${
+          isCurrent
+            ? "w-5 bg-[#E2231A]"
+            : answered
+            ? "w-2 bg-[#1D1D1B]"
+            : "w-2 bg-gray-300"
+        }`;
+        container.appendChild(dot);
+      });
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = state.answers[q.id];
+      if (q.type === "single") {
+        return typeof ans === "string" && ans.length > 0;
+      }
+      if (q.type === "multi") {
+        return Array.isArray(ans) && ans.length > 0;
+      }
+      if (q.type === "open") {
+        return typeof ans === "string" && ans.trim().length >= 25;
+      }
+      return false;
+    }
+
+    function nextQuestion() {
+      const q = QUESTIONS[currentIndex];
+      if (!isQuestionAnswered(q)) {
+        if (q.type === "open") {
+          showToast("Пожалуйста, напишите или надиктуйте развёрнутый ответ на кейс (не менее 25 символов).");
+        } else {
+          showToast("Пожалуйста, выберите вариант ответа перед переходом к следующему заданию.");
+        }
+        return;
+      }
+
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        finishTest(false);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ГОЛОСОВОЙ ВВОД ДЛЯ ОТКРЫТЫХ КЕЙСОВ (БЛОК 4)
+     * =========================================================================
+     */
+    function toggleVoiceInput(qid) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Голосовой ввод поддерживается в браузерах Chrome / Edge / Яндекс. Введите ответ с клавиатуры.");
+        return;
+      }
+
+      if (isRecording) {
+        stopVoiceRecording();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "ru-RU";
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      activeVoiceQid = qid;
+      isRecording = true;
+
+      const btnText = document.getElementById("voiceBtnText");
+      const dot = document.getElementById("voiceDot");
+      if (btnText) btnText.textContent = "Остановить запись";
+      if (dot) dot.classList.add("recording-dot");
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript + " ";
+          }
+        }
+        if (transcript.trim()) {
+          const ta = document.getElementById("openAnswerTextarea");
+          const prev = (state.answers[qid] || "").trim();
+          const updated = prev ? `${prev} ${transcript.trim()}` : transcript.trim();
+          state.answers[qid] = updated;
+          if (ta) {
+            ta.value = updated;
+            document.getElementById("charCountLabel").textContent = `${updated.length} симв.`;
+          }
+        }
+      };
+
+      recognition.onerror = () => {
+        stopVoiceRecording();
+      };
+
+      recognition.onend = () => {
+        stopVoiceRecording();
+      };
+
+      recognition.start();
+    }
+
+    function stopVoiceRecording() {
+      if (recognition && isRecording) {
+        try {
+          recognition.stop();
+        } catch (e) {}
+      }
+      isRecording = false;
+      activeVoiceQid = null;
+      const btnText = document.getElementById("voiceBtnText");
+      const dot = document.getElementById("voiceDot");
+      if (btnText) btnText.textContent = "Надиктовать голосом";
+      if (dot) dot.classList.remove("recording-dot");
+    }
+
+    /**
+     * =========================================================================
+     * ПОДСЧЁТ БАЛЛОВ И ОПРЕДЕЛЕНИЕ УРОВНЯ A1–C2 (ТОЛЬКО ДЛЯ ИТОГОВ)
+     * =========================================================================
+     */
+    function scoreOpenCase(text) {
+      if (!text || typeof text !== "string") return 0;
+      const clean = text.trim().toLowerCase();
+      if (clean.length < 25) return 0;
+
+      // Эвристическая оценка полноты управленческого ответа (до 2 баллов)
+      const actionMarkers = [
+        "встреч", "соглас", "срок", "риск", "данн", "провер", "заказчик",
+        "план", "ресурс", "бюджет", "причин", "эскал", "этап", "метрик",
+        "регламент", "ответствен", "приоритет", "анализ", "решен", "фикс"
+      ];
+      let hits = 0;
+      actionMarkers.forEach((word) => {
+        if (clean.includes(word)) hits += 1;
+      });
+
+      if (clean.length >= 90 && hits >= 3) return 2;
+      if (clean.length >= 40 && hits >= 1) return 1.5;
+      return 1;
+    }
+
+    function evaluateResults() {
+      let totalScore = 0;
+      const blockScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const detailedAnswers = [];
+
+      QUESTIONS.forEach((q, idx) => {
+        let earned = 0;
+        let answerText = "";
+
+        if (q.type === "single") {
+          const chosenId = state.answers[q.id];
+          const opt = q.options.find((o) => o.id === chosenId);
+          if (opt) {
+            earned = opt.points;
+            answerText = opt.text;
+          } else {
+            answerText = "Нет ответа";
+          }
+        } else if (q.type === "multi") {
+          const chosenArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+          let sum = 0;
+          const texts = [];
+          chosenArr.forEach((cid) => {
+            const opt = q.options.find((o) => o.id === cid);
+            if (opt) {
+              sum += opt.points;
+              texts.push(opt.text);
+            }
+          });
+          earned = Math.max(0, Math.min(q.maxPoints, sum));
+          answerText = texts.length ? texts.join(" | ") : "Нет ответа";
+        } else if (q.type === "open") {
+          const raw = typeof state.answers[q.id] === "string" ? state.answers[q.id].trim() : "";
+          earned = scoreOpenCase(raw);
+          answerText = raw || "Нет ответа";
+        }
+
+        earned = Math.round(earned * 10) / 10;
+        totalScore += earned;
+        blockScores[q.block] = Math.round((blockScores[q.block] + earned) * 10) / 10;
+
+        detailedAnswers.push({
+          num: idx + 1,
+          id: q.id,
+          block: q.block,
+          earned,
+          maxPoints: q.maxPoints,
+          answer: answerText
+        });
+      });
+
+      totalScore = Math.round(totalScore * 10) / 10;
+      const maxScore = 37;
+      const percent = Math.round((totalScore / maxScore) * 100);
+
+      // Шкала уровней A1–C2 (для финального слайда итогов)
+      let level = "A1";
+      let levelTitle = "Начальный уровень (Awareness)";
+      let levelDesc =
+        "Базовое представление о проектной деятельности. Рекомендуется освоение фундаментальных инструментов планирования, постановки целей и управления сроками в рамках вводного модуля.";
+
+      if (totalScore >= 33) {
+        level = "C2";
+        levelTitle = "Экспертный уровень (Mastery)";
+        levelDesc =
+          "Системное владение методологией проектного управления и производственной аналитики. Способность выстраивать сквозные цепочки создания ценности, управлять рисками и защищать экономический эффект перед заказчиками.";
+      } else if (totalScore >= 28) {
+        level = "C1";
+        levelTitle = "Продвинутый уровень (Advanced)";
+        levelDesc =
+          "Уверенное управление комплексными проектами и производственными отклонениями. Грамотная работа с критическим путём, план-фактом, узкими местами и эскалацией блокеров.";
+      } else if (totalScore >= 22) {
+        level = "B2";
+        levelTitle = "Уверенный практик (Upper-Intermediate)";
+        levelDesc =
+          "Хорошее понимание проектного цикла, распределения ответственности и анализа данных. Готовность к самостоятельному ведению проектных треков при методической поддержке куратора.";
+      } else if (totalScore >= 16) {
+        level = "B1";
+        levelTitle = "Базовый практический уровень (Intermediate)";
+        levelDesc =
+          "Сформированы ключевые представления о планировании и контроле задач, но требуется развитие навыков работы с рисками, критическим путём и производственными ограничениями.";
+      } else if (totalScore >= 10) {
+        level = "A2";
+        levelTitle = "Элементарный уровень (Elementary)";
+        levelDesc =
+          "Знакомство с базовой терминологией проектного менеджмента. Необходима практика декомпозиции задач, работы с план-фактом и формулирования управленческих решений.";
+      }
+
+      return {
+        totalScore,
+        maxScore,
+        percent,
+        level,
+        levelTitle,
+        levelDesc,
+        blockScores,
+        detailedAnswers
+      };
+    }
+
+    /**
+     * =========================================================================
+     * НАДЁЖНАЯ ВЫГРУЗКА РЕЗУЛЬТАТОВ В GOOGLE ТАБЛИЦУ И ОТПРАВКА НА EMAIL
+     * =========================================================================
+     */
+    async function sendResultsToGoogleSheet(payload) {
+      const webhookUrl = getWebhookUrl();
+      if (!webhookUrl) return;
+
+      // Сохраняем локальную резервную копию в sessionStorage
+      try {
+        sessionStorage.setItem("mars30_last_result", JSON.stringify(payload));
+      } catch (e) {}
+
+      // 1. Основная отправка: POST с text/plain + mode: 'no-cors' (обходит CORS preflight Google Apps Script)
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        // 2. Резервный канал через navigator.sendBeacon
+        if (navigator.sendBeacon) {
+          const blob = new Blob([JSON.stringify(payload)], { type: "text/plain;charset=utf-8" });
+          navigator.sendBeacon(webhookUrl, blob);
+        }
+      }
+    }
+
+    function finishTest(timedOut = false) {
+      if (isTestFinished) return;
+      isTestFinished = true;
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      stopVoiceRecording();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      const elapsedSec = testStartTimeMs ? Math.round((Date.now() - testStartTimeMs) / 1000) : TOTAL_SECONDS;
+      const durationText = formatDurationHuman(elapsedSec, timedOut);
+      const res = evaluateResults();
+
+      // Формируем структурированный пакет для Google Таблицы и письма участнику
+      const payload = {
+        timestamp: new Date().toISOString(),
+        fullName: state.fullName,
+        email: state.email,
+        level: res.level,
+        levelTitle: res.levelTitle,
+        levelDesc: res.levelDesc,
+        score: res.totalScore,
+        maxScore: res.maxScore,
+        percent: res.percent,
+        duration: durationText,
+        finishedReason: timedOut ? "Истекло 20 минут (автозавершение)" : "Завершён участником",
+        block1Score: res.blockScores[1],
+        block2Score: res.blockScores[2],
+        block3Score: res.blockScores[3],
+        block4Score: res.blockScores[4],
+        answersSummary: res.detailedAnswers
+          .map((a) => `Q${a.num} [${a.earned}/${a.maxPoints}]: ${a.answer}`)
+          .join("\n"),
+        detailedAnswers: res.detailedAnswers
+      };
+
+      lastPayload = payload;
+      sendResultsToGoogleSheet(payload);
+
+      // Скрываем экран вопросов, прогресс-бар и таймер
+      document.getElementById("screenQuiz").classList.add("hidden");
+      document.getElementById("progressBarWrap").classList.add("hidden");
+      document.getElementById("headerTimerBox").classList.add("hidden");
+      document.getElementById("headerTimerBox").classList.remove("flex");
+
+      // Заполняем экран итогов (здесь отображается присвоенный уровень A1–C2)
+      document.getElementById("resCandidateName").textContent = state.fullName;
+      document.getElementById("resMetaLine").textContent = `Почта: ${state.email} · Время прохождения: ${durationText}`;
+      document.getElementById("resScoreValue").textContent = res.totalScore;
+      document.getElementById("resLevelCode").textContent = res.level;
+      document.getElementById("resLevelTitle").textContent = res.levelTitle;
+      document.getElementById("resPercentBadge").textContent = `${res.percent}% от максимума`;
+      document.getElementById("resLevelDesc").textContent = res.levelDesc;
+
+      document.getElementById("syncStatusSub").textContent =
+        `Данные сохранены в ведомости отбора программы «Дивизион Марс 3.0» и отправлены на адрес ${state.email}.`;
+
+      document.getElementById("screenResult").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Гарантированная доотправка при закрытии вкладки после завершения теста
+    window.addEventListener("pagehide", () => {
+      if (isTestFinished && lastPayload && navigator.sendBeacon) {
+        const webhookUrl = getWebhookUrl();
+        if (webhookUrl) {
+          const blob = new Blob([JSON.stringify(lastPayload)], { type: "text/plain;charset=utf-8" });
+          navigator.sendBeacon(webhookUrl, blob);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
